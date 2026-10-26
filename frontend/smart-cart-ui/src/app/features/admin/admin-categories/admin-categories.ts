@@ -34,9 +34,6 @@ export class AdminCategories implements OnInit {
     this.categoryService.getCategories().subscribe({
 
       next: (response) => {
-
-        console.log('Categories:', response);
-
         this.categories = [...response];
 
         this.cdr.detectChanges();

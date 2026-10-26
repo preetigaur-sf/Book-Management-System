@@ -28,11 +28,9 @@ export class ProductDetail implements OnInit {
 
     this.productService.getProductById(id).subscribe({
       next: (response) => {
-        console.log(response);
         this.product = response;
         this.loadWishlist();
         this.cdr.detectChanges();
-        console.log('product:', this.product);
       },
 
       error: (err) => {
@@ -46,7 +44,6 @@ export class ProductDetail implements OnInit {
 
     this.wishlistService.addToWishlist(this.product.id).subscribe({
       next: (response) => {
-        console.log(response);
         this.loadWishlist();
         this.cdr.detectChanges();
 
@@ -99,12 +96,10 @@ export class ProductDetail implements OnInit {
     });
   }
   addToCart(): void {
-    console.log('Add to Cart Clicked');
     if (!this.product) return;
 
     this.cartService.addToCart(this.product.id, this.quantity).subscribe({
       next: (response) => {
-        console.log(response);
         alert('Product added to cart successfully');
       },
 

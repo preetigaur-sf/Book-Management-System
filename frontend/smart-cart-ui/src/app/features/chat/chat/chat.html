@@ -12,13 +12,13 @@
         <div
           class="message"
           [ngClass]="
-            msg.sender_id === currentUserId
+            msg.sender_id === currentChatUserId
               ? 'user-message'
               : 'admin-message'
           "
         >
           <strong>
-            {{ msg.sender_id === currentUserId ? 'You' : 'Admin' }}
+            {{ msg.sender_id === currentChatUserId ? 'You' : 'Admin' }}
           </strong>
 
           <br />

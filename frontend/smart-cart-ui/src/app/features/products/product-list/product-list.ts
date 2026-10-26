@@ -24,14 +24,8 @@ export class ProductList implements OnInit {
     this.productService.getProducts().subscribe({
 
       next: (response) => {
-
-        console.log(response);
-
         this.products = response;
         this.cdr.detectChanges();
-        console.log('products:',this.products);
-        console.log('product length:', this.products.length);
-
       },
 
       error: (err) => {

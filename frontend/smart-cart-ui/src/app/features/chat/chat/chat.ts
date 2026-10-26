@@ -1,10 +1,4 @@
-import {
-  Component,
-  OnInit,
-  inject,
-  OnDestroy,
-  AfterViewInit,
-} from '@angular/core';
+import { Component, OnInit, inject, OnDestroy, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, switchMap, tap } from 'rxjs';
@@ -26,7 +20,7 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
 
   currentUserId!: number;
   adminId!: number;
-
+  currentChatUserId!: string;
   messages$: Observable<ChatMessage[]> = new Observable();
 
   message = '';
@@ -40,26 +34,19 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const payload = JSON.parse(
-      atob(token.split('.')[1]),
-    );
-
+    const payload = JSON.parse(atob(token.split('.')[1]));
     this.currentUserId = Number(payload.id);
 
-    console.log('Current User ID:', this.currentUserId);
-
-    this.messages$ = this.chatService.getAdmin().pipe(
+    this.messages$ = this.chatService.getCurrentChatIdentity().pipe(
+      tap((identity) => {
+        this.currentChatUserId = identity.chatUserId;
+      }),
+      switchMap(() => this.chatService.getAdmin()),
       tap((admin) => {
         this.adminId = Number(admin.id);
-
-        console.log('Admin ID:', this.adminId);
       }),
-      switchMap((admin) =>
-        this.chatService.getConversation(
-          Number(admin.id),
-        ),
-      ),
-    );
+      switchMap((admin) => this.chatService.getConversation(Number(admin.id))),
+    );  
   }
 
   ngAfterViewInit(): void {
@@ -81,15 +68,11 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
     const textarea = event.target;
 
     textarea.style.height = 'auto';
-    textarea.style.height =
-      textarea.scrollHeight + 'px';
+    textarea.style.height = textarea.scrollHeight + 'px';
   }
 
   resetHeight(): void {
-    const textarea =
-      document.querySelector(
-        '.card-footer textarea',
-      ) as HTMLTextAreaElement;
+    const textarea = document.querySelector('.card-footer textarea') as HTMLTextAreaElement;
 
     if (textarea) {
       textarea.style.height = 'auto';
@@ -101,26 +84,17 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    this.chatService
-      .sendMessage(
-        this.message,
-        this.adminId,
-      )
-      .subscribe({
-        next: () => {
-          this.message = '';
+    this.chatService.sendMessage(this.message, this.adminId).subscribe({
+      next: () => {
+        this.message = '';
+        this.resetHeight();
 
-          this.resetHeight();
-
-          this.loadConversation();
-        },
-        error: (err) => {
-          console.error(
-            'Send message error:',
-            err,
-          );
-        },
-      });
+        this.loadConversation();
+      },
+      error: (err) => {
+        console.error('Send message error:', err);
+      },
+    });
   }
 
   loadConversation(): void {
@@ -128,33 +102,26 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    this.messages$ =
-      this.chatService.getConversation(
-        this.adminId,
-      );
+    this.messages$ = this.chatService.getConversation(this.adminId);
   }
 
   chatScroll(): void {
-    const container =
-      document.querySelector('.chat-body');
+    const container = document.querySelector('.chat-body');
 
     if (!container) {
       return;
     }
 
-    this.chatObserver =
-      new MutationObserver(() => {
-        container.scrollTop =
-          container.scrollHeight;
-      });
+    this.chatObserver = new MutationObserver(() => {
+      container.scrollTop = container.scrollHeight;
+    });
 
     this.chatObserver.observe(container, {
       childList: true,
       subtree: true,
     });
 
-    container.scrollTop =
-      container.scrollHeight;
+    container.scrollTop = container.scrollHeight;
   }
 
   ngOnDestroy(): void {

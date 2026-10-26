@@ -1,9 +1,4 @@
-import {
-  Count,
-  CountSchema,
-  repository,
-  Where,
-} from '@loopback/repository';
+import {Count, CountSchema, repository, Where} from '@loopback/repository';
 import {
   post,
   param,
@@ -22,7 +17,7 @@ import {OrderService} from '../services';
 import {CheckoutFacade} from '../facades';
 
 import {UserProfile} from '@loopback/security';
-import { AuthenticationBindings } from 'loopback4-authentication';
+import {AuthenticationBindings} from 'loopback4-authentication';
 import {UpdateOrderStatusRequest} from '../models';
 import {authorize} from 'loopback4-authorization';
 import {Permissions} from '../authorization/permissions';
@@ -159,7 +154,7 @@ export class OrderController {
     description: 'my orders',
   })
   async getMyOrders(
-  @inject(AuthenticationBindings.CURRENT_USER)
+    @inject(AuthenticationBindings.CURRENT_USER)
     currentUser: UserProfile,
   ) {
     const userId = Number(currentUser.id);
@@ -192,7 +187,7 @@ export class OrderController {
     description: 'cancel order',
   })
   async cancelOrder(
-   @inject(AuthenticationBindings.CURRENT_USER)
+    @inject(AuthenticationBindings.CURRENT_USER)
     currentUser: UserProfile,
     @param.path.number('orderId') orderId: number,
   ) {

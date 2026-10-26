@@ -26,6 +26,7 @@ import {User} from './models';
 const SequenceActions = RestBindings.SequenceActions;
 
 export class AuthSequence implements SequenceHandler {
+  
   constructor(
     @inject(SequenceActions.FIND_ROUTE)
     protected findRoute: FindRoute,
@@ -73,14 +74,15 @@ export class AuthSequence implements SequenceHandler {
 
       const authUser = await this.authenticateRequest(request);
 
+      console.log('Authenticated user:', authUser);
       if (authUser) {
         const permissions = this.getUserPermissions(
           authUser.permissions ?? [],
           (authUser as any).role?.permissions ?? [],
         );
 
-        console.log('Required Route:', request.path);
-        console.log('Auth User Permissions:', authUser?.permissions);
+        console.log('Checking authorization for:',request.method,request.url,);
+        console.log('Authenticated user:', authUser);
         const isAccessAllowed: boolean = await this.checkAuthorisation(
           permissions,
           request,

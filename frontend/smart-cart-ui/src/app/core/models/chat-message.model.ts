@@ -1,8 +1,9 @@
-export interface ChatMessage{
-    id?:number;
-    sender_id:number;
-    receiver_id:number;
-    message:string;
-    is_read:boolean;
-    created_at:Date;
+
+export interface ChatMessage {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  message: string;
+  is_read: boolean;
+  created_at: Date;
 }

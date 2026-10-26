@@ -41,7 +41,6 @@ export class WishlistController {
       product_id: number;
     },
   ) {
-    console.log('Post User ID:', currentUserProfile.id);
     return this.wishlistService.addToWishlist(
       Number(currentUserProfile.id),
       body.product_id,
@@ -56,7 +55,6 @@ export class WishlistController {
     @inject(AuthenticationBindings.CURRENT_USER)
     currentUserProfile: UserProfile,
   ) {
-    console.log('Get user Id:', currentUserProfile.id);
     return this.wishlistService.getMyWishlist(Number(currentUserProfile.id));
   }
   @authenticate(STRATEGY.BEARER)

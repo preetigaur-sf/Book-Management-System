@@ -23,11 +23,8 @@ export class MyOrder implements OnInit {
   loadOrders(): void {
     this.orderService.getMyOrders().subscribe({
       next: (response) => {
-        console.log("My Order response:",response);
-        console.log(response);
         this.orders = response;
         this.cdr.detectChanges();
-        console.log(this.orders.length);
       },
 
       error: (err) => {

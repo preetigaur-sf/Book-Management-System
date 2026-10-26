@@ -36,8 +36,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             }),
           );
         }
-        console.log('401 from URL:', req.url);
-        console.log('401 Unauthorized');
         // resets therefreshTokenSubject value to null $ new refresh cycle start karna aur waiting requests ko batana ki abhi new access token available nahi hai.
         refreshTokenSubject.next(null);
         isRefreshing = true;
@@ -57,7 +55,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
                 Authorization: `Bearer ${response.token}`,
               },
             });
-            console.log('Refresh Response:', response);
+          
             
             //next(newRequest) Observable #3 retry the original API request
             return next(newRequest);

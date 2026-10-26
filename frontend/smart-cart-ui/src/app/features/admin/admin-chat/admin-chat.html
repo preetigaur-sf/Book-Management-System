@@ -80,7 +80,7 @@
               <div
                 class="message-box"
                 [ngClass]="
-                  msg.sender_id === currentUserId
+                  msg.sender_id === currentChatUserId
                     ? 'admin-message'
                     : 'user-message'
                 "
@@ -88,7 +88,7 @@
 
                 <strong>
                   {{
-                    msg.sender_id === currentUserId
+                    msg.sender_id === currentChatUserId
                       ? 'Admin'
                       : selectedUser.first_name
                   }}

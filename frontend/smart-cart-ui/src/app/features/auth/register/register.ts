@@ -89,7 +89,6 @@ export class Register {
         console.log('Registration Successful');
 
         this.router.navigate(['/login']);
-        console.log(response);
         
       },
 

@@ -4,6 +4,27 @@ export * from './application';
 export async function main(options: ApplicationConfig = {}) {
   const app = new BmsApiApplication(options);
   await app.boot();
+  const messageRepository: unknown = await app.get(
+  'repositories.MessageRepository',
+);
+
+console.log(
+  'Resolved MessageRepository:',
+  (messageRepository as {constructor: {name: string}})
+    .constructor.name,
+);
+
+
+const recipientRepository: unknown = await app.get(
+  'repositories.MessageRecipientRepository',
+);
+
+console.log(
+  'Resolved MessageRecipientRepository:',
+  (recipientRepository as {constructor: {name: string}})
+    .constructor.name,
+);
+
   await app.start();
 
   const url = app.restServer.url;

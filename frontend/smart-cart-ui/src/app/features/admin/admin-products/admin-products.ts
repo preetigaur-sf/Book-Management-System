@@ -26,14 +26,10 @@ export class AdminProducts implements OnInit {
   }
 
   loadProducts(): void {
-
-    console.log("Loading Products");
     this.productService.getProducts().subscribe({
 
       next: (response) => {
-        console.log("Products:",response);
         this.products = [...response];
-        console.log("After Assign:",this.products);
         this.cdx.detectChanges();
 
       },

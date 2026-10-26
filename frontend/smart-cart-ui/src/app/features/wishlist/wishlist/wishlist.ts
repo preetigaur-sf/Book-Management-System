@@ -20,18 +20,11 @@ export class Wishlist implements OnInit {
   }
 
   loadWishlist() {
-    console.log('loadWishlist Called');
-
     this.wishlistService.getWishlist().subscribe({
       next: (response) => {
-        console.log('API Response:', response);
-
         this.wishlist = response;
-
-        console.log('Wishlist Length:', this.wishlist.length);
         this.cdr.detectChanges();
       },
-
       error: (err) => {
         console.error(err);
       },

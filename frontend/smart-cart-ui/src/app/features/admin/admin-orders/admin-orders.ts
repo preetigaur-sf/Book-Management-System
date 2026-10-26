@@ -32,10 +32,7 @@ export class AdminOrders implements OnInit {
     this.orderService.getOrders().subscribe({
 
       next: (response) => {
-
-        console.log('Orders:', response);
-
-        this.orders = [...response];
+       this.orders = [...response];
 
         this.cdr.detectChanges();
 

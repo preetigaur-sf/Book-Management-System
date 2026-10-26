@@ -26,8 +26,6 @@ export class AdminReviews implements OnInit {
   loadReviews(): void {
     this.reviewService.getReviews().subscribe({
       next: (response) => {
-        console.log('Reviews:', response);
-
         this.reviews = [...response];
 
         this.cdr.detectChanges();

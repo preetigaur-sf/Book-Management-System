@@ -34,14 +34,26 @@ import {WishlistService} from './services';
 import {User} from './models';
 import {AuthSequence} from './auth-sequence';
 import {AuthCacheDataSource} from './datasources/auth-cache.datasource';
+
+import {ChatDbDataSource} from './datasources/chat-db.datasource';
+import {
+  ChatServiceBindings,
+  ChatServiceComponent,
+} from '@sourceloop/chat-service';
+
 import {
   RefreshTokenRepository,
   RevokedTokenRepository,
 } from '@sourceloop/authentication-service';
 import {RefreshTokenService} from './services/refresh-token.service';
 
+import {ChatUserMapping} from './models/chat-user-mapping.model';
+import {ChatUserMappingRepository} from './repositories/chat-user-mapping.repository';
+import {MappedMessageRepository} from './repositories/mapped-message.repository';
+import {MappedMessageRecipientRepository} from './repositories/mapped-message-recipient.repository';
 export {ApplicationConfig};
 
+import {SmartCartDataSource} from './datasources/smart-cart-data-source.datasource';
 export class BmsApiApplication extends BootMixin(
   ServiceMixin(RepositoryMixin(RestApplication)),
 ) {
@@ -52,6 +64,29 @@ export class BmsApiApplication extends BootMixin(
 
     //AuthCache datasource
     this.dataSource(AuthCacheDataSource, AuthCacheDataSource.dataSourceName);
+
+    // Main SmartCart datasource
+    this.dataSource(SmartCartDataSource, SmartCartDataSource.dataSourceName);
+    // SourceLoop Chat Service datasource
+    this.dataSource(ChatDbDataSource, ChatDbDataSource.dataSourceName);
+
+    // SourceLoop Chat Service configuration
+    this.bind(ChatServiceBindings.Config).to({
+      useCustomSequence: true,
+      useSequelize: false,
+    });
+
+
+    this.component(ChatServiceComponent);
+    this.getBinding('repositories.MessageRepository').toClass(
+      MappedMessageRepository,
+    );
+
+    this.getBinding('repositories.MessageRecipientRepository').toClass(
+      MappedMessageRecipientRepository,
+    );
+
+  
 
     //SourceLoop repositories for Refresh token and Revoked token
     this.bind('repositories.RefreshTokenRepository').toClass(
@@ -103,7 +138,7 @@ export class BmsApiApplication extends BootMixin(
       paths: {},
       components: {
         securitySchemes: {
-          jwt: {
+          HTTPBearer: {
             type: 'http',
             scheme: 'bearer',
             bearerFormat: 'JWT',

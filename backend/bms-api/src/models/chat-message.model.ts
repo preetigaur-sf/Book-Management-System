@@ -1,10 +1,10 @@
 import {Entity, model, property} from '@loopback/repository';
 
 @model({
-  settings:{
-    strict:true,
-    postgresql:{
-      table:'chat_messages',
+  settings: {
+    strict: true,
+    postgresql: {
+      table: 'chat_messages',
     },
   },
 })
@@ -30,6 +30,12 @@ export class ChatMessage extends Entity {
 
   @property({
     type: 'string',
+    name: 'channel_id',
+  })
+  channel_id?: string;
+
+  @property({
+    type: 'string',
     required: true,
   })
   message: string;
@@ -45,7 +51,6 @@ export class ChatMessage extends Entity {
     required: true,
   })
   created_at: Date;
-
 
   constructor(data?: Partial<ChatMessage>) {
     super(data);

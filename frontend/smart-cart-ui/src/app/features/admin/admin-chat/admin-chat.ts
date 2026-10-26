@@ -1,13 +1,7 @@
-import {
-  Component,
-  OnInit,
-  inject,
-  OnDestroy,
-  AfterViewInit,
-} from '@angular/core';
+import { Component, OnInit, inject, OnDestroy, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 
 import { ChatService } from '../../../core/services/chat.service';
 import { ChatMessage } from '../../../core/models/chat-message.model';
@@ -20,13 +14,12 @@ import { Auth } from '../../../core/services/auth';
   templateUrl: './admin-chat.html',
   styleUrl: './admin-chat.scss',
 })
-export class AdminChat
-  implements OnInit, AfterViewInit, OnDestroy {
-
+export class AdminChat implements OnInit, AfterViewInit, OnDestroy {
   private chatService = inject(ChatService);
   private auth = inject(Auth);
 
   currentUserId!: number;
+  currentChatUserId!: string;
 
   users$: Observable<any[]> = new Observable();
   messages$: Observable<ChatMessage[]> = new Observable();
@@ -36,25 +29,26 @@ export class AdminChat
 
   private chatObserver!: MutationObserver;
 
-  ngOnInit(): void {
-    this.users$ = this.chatService.getUsers();
+  
+ngOnInit(): void {
+  const token = this.auth.getToken();
 
-    const token = this.auth.getToken();
-
-    if (token) {
-      const payload = JSON.parse(
-        atob(token.split('.')[1]),
-      );
-
-      this.currentUserId = Number(payload.id);
-
-      console.log(
-        'Admin Current User ID:',
-        this.currentUserId,
-      );
-    }
+  if (!token) {
+    return;
   }
 
+  const payload = JSON.parse(atob(token.split('.')[1]));
+  this.currentUserId = Number(payload.id);
+
+  this.users$ = this.chatService.getCurrentChatIdentity().pipe(
+    tap(identity => {
+      this.currentChatUserId = identity.chatUserId;
+    }),
+    switchMap(() => this.chatService.getUsers()),
+  );
+}
+
+  
   ngAfterViewInit(): void {
     this.chatScroll();
   }
@@ -62,10 +56,7 @@ export class AdminChat
   selectUser(user: any): void {
     this.selectedUser = user;
 
-    console.log(
-      'Selected User ID:',
-      this.selectedUser.id,
-    );
+    console.log('Selected User ID:', this.selectedUser.id);
 
     this.loadConversation();
   }
@@ -75,63 +66,41 @@ export class AdminChat
       return;
     }
 
-    this.messages$ =
-      this.chatService.getConversation(
-        this.selectedUser.id,
-      );
+    this.messages$ = this.chatService.getConversation(this.selectedUser.id);
   }
 
   sendMessage(): void {
-    if (
-      !this.message.trim() ||
-      !this.selectedUser
-    ) {
+    if (!this.message.trim() || !this.selectedUser) {
       return;
     }
 
-    this.chatService.sendMessage(
-  this.message,
-  this.selectedUser.id,
-)
-      .subscribe({
-        next: () => {
-          this.message = '';
+    this.chatService.sendMessage(this.message, this.selectedUser.id).subscribe({
+      next: () => {
+        this.message = '';
 
-          this.loadConversation();
-        },
-        error: (err) => {
-          console.error(
-            'Send message error:',
-            err,
-          );
-        },
-      });
+        this.loadConversation();
+      },
+      error: (err) => {
+        console.error('Send message error:', err);
+      },
+    });
   }
 
   chatScroll(): void {
     setTimeout(() => {
-      const container =
-        document.querySelector(
-          '.chat-body',
-        );
+      const container = document.querySelector('.chat-body');
 
       if (container) {
-        this.chatObserver =
-          new MutationObserver(() => {
-            container.scrollTop =
-              container.scrollHeight;
-          });
+        this.chatObserver = new MutationObserver(() => {
+          container.scrollTop = container.scrollHeight;
+        });
 
-        this.chatObserver.observe(
-          container,
-          {
-            childList: true,
-            subtree: true,
-          },
-        );
+        this.chatObserver.observe(container, {
+          childList: true,
+          subtree: true,
+        });
 
-        container.scrollTop =
-          container.scrollHeight;
+        container.scrollTop = container.scrollHeight;
       }
     }, 50);
   }

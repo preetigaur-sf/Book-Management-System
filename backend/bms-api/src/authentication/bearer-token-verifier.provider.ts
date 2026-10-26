@@ -17,17 +17,18 @@ export class BearerTokenVerifierProvider {
   ) {}
 
   value(): VerifyFunction.BearerFn {
+    console.log('LOG 1: Bearer verifier provider initialized');
     return async token => {
-
-      console.log("Bearer token verifier is called");
+ 
+       console.log('LOG 2: Bearer verifier callback invoked');
       try {
-        console.log("verifying jwt");
         const userProfile = await this.tokenService.verifyToken(token);
-        console.log("jwt verified successfully");
+        console.log('LOG 3: JWT verified, user ID:', userProfile.id);
 
         const revokedToken = await this.revokedTokenRepository.get(token);
-        console.log('Checking token in revoked repository:', token);
-        console.log('Revoked token result:', revokedToken);
+        console.log('4. Revoked-token lookup completed:', !!revokedToken);
+
+    
         if (revokedToken) {
           throw new HttpErrors.Unauthorized('Token has been revoked');
         }
@@ -38,9 +39,10 @@ export class BearerTokenVerifierProvider {
           role: userProfile.role,
           permissions: userProfile.permissions ?? [],
         };
-
+        
         return authUser;
       } catch (error) {
+        console.error('Bearer token verification failed:', error);
         throw new HttpErrors.Unauthorized('Invalid or expired token.');
       }
     };

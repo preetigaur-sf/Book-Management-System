@@ -65,8 +65,6 @@ export class Auth {
 
   logout(): Observable<{success: boolean}> {
   const refreshToken = localStorage.getItem('refreshToken');
-
-  console.log("Logout successfully");
   return this.api.post<{success: boolean}>(
     'logout',
     {refreshToken},

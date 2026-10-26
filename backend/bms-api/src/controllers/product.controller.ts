@@ -1,4 +1,10 @@
-import {Count, CountSchema, Getter, repository, Where} from '@loopback/repository';
+import {
+  Count,
+  CountSchema,
+  Getter,
+  repository,
+  Where,
+} from '@loopback/repository';
 
 import {
   post,
@@ -13,18 +19,22 @@ import {
 } from '@loopback/rest';
 import {Product, User} from '../models';
 import {ProductRepository} from '../repositories';
-import {authenticate, AuthenticationBindings, STRATEGY} from 'loopback4-authentication';
+import {
+  authenticate,
+  AuthenticationBindings,
+  STRATEGY,
+} from 'loopback4-authentication';
 import {authorize} from 'loopback4-authorization';
 import {Permissions} from '../authorization/permissions';
-import { inject } from '@loopback/core';
-
+import {inject} from '@loopback/core';
 export class ProductController {
   constructor(
     @repository(ProductRepository)
     public productRepository: ProductRepository,
-      @inject.getter(AuthenticationBindings.CURRENT_USER)
-  private readonly getCurrentUser: Getter<User>,
+    @inject.getter(AuthenticationBindings.CURRENT_USER)
+    private readonly getCurrentUser: Getter<User>,
   ) {}
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.CreateProduct],
@@ -53,6 +63,8 @@ export class ProductController {
   ): Promise<Product> {
     return this.productRepository.create(product);
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.ReadProduct],
@@ -69,6 +81,8 @@ export class ProductController {
   async count(@param.where(Product) where?: Where<Product>): Promise<Count> {
     return this.productRepository.count(where);
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.ReadProduct],
@@ -88,11 +102,7 @@ export class ProductController {
     },
   })
   async find(): Promise<Product[]> {
-
-
     const user = await this.getCurrentUser();
-    console.log(['printing current user'])
-    console.log(user);
     return this.productRepository.find({
       include: [
         {
@@ -104,13 +114,15 @@ export class ProductController {
       ],
     });
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.UpdateProduct],
   })
   @patch('/products')
   @response(200, {
-    description: 'Product PATCH success count',
+    description: 'Product PATCH Success Count',
     content: {
       'application/json': {
         schema: CountSchema,
@@ -132,6 +144,8 @@ export class ProductController {
   ): Promise<Count> {
     return this.productRepository.updateAll(product, where);
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.ReadProduct],
@@ -159,13 +173,15 @@ export class ProductController {
       ],
     });
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.UpdateProduct],
   })
   @patch('/products/{id}')
   @response(204, {
-    description: 'Product PATCH success',
+    description: 'Product PATCH Success',
   })
   async updateById(
     @param.path.number('id') id: number,
@@ -182,13 +198,15 @@ export class ProductController {
   ): Promise<void> {
     await this.productRepository.updateById(id, product);
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.UpdateProduct],
   })
   @put('/products/{id}')
   @response(204, {
-    description: 'Product PUT success',
+    description: 'Product PUT Success',
   })
   async replaceById(
     @param.path.number('id') id: number,
@@ -196,14 +214,17 @@ export class ProductController {
   ): Promise<void> {
     await this.productRepository.replaceById(id, product);
   }
+
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [Permissions.DeleteProduct],
   })
   @del('/products/{id}')
   @response(204, {
-    description: 'Product DELETE success',
+    description: 'Product DELETE Operation Success',
   })
+
   async deleteById(@param.path.number('id') id: number): Promise<void> {
     await this.productRepository.deleteById(id);
   }

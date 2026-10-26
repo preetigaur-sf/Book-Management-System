@@ -100,10 +100,9 @@ export class UserService {
         },
       ],
     });
-    console.log('Logged in user role:', user?.role);
+
     if (!user) {
-      console.log('invalid email');
-      throw new HttpErrors.Unauthorized('Invalid Email or Password');
+      throw new HttpErrors.Unauthorized('Invalid Email');
     }
 
     const passwordMatched = await this.passwordHasher.comparePassword(
@@ -112,7 +111,6 @@ export class UserService {
     );
 
     if (!passwordMatched) {
-      console.log('invalid password');
       throw new HttpErrors.Unauthorized('Invalid Email or Password');
     }
 
@@ -139,22 +137,15 @@ export class UserService {
   }
 
   async refreshAccessToken(refreshToken: string) {
-    console.log('Refresh token received:', refreshToken);
-
     const refreshTokenData =
       await this.refreshTokenService.getRefreshToken(refreshToken);
-    console.log('Refresh Token Data:', refreshTokenData);
     if (!refreshTokenData) {
       throw new HttpErrors.Unauthorized('Invalid or expired refresh token');
     }
 
-    console.log('Refresh Token Data', refreshTokenData);
-
     await this.revokedTokenRepository.set(refreshTokenData.accessToken, {
       token: refreshTokenData.accessToken,
     });
-
-    console.log('Old access token revoked:', refreshTokenData.accessToken);
 
     const user = await this.userRepository.findById(
       Number(refreshTokenData.userId),
@@ -167,8 +158,6 @@ export class UserService {
       },
     );
 
-    console.log('User found for refresh:', user);
-
     const userProfile: UserProfile = {
       [securityId]: user.id!.toString(),
       id: user.id!.toString(),
@@ -177,16 +166,10 @@ export class UserService {
       permissions: user.role?.permissions ?? [],
     };
 
-    console.log('Refresh User Profile:', userProfile);
-
     const newAccessToken = await this.tokenService.generateToken(userProfile);
-
-    console.log('New Access Token Generated:', newAccessToken);
 
     const newRefreshToken =
       await this.refreshTokenService.generateRefreshToken();
-
-    console.log('New Refresh Token Generated:', newRefreshToken);
 
     await this.refreshTokenService.saveRefreshToken(
       newRefreshToken,

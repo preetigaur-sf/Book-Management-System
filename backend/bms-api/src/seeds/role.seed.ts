@@ -34,7 +34,7 @@ export async function seedRoles(roleRepository: RoleRepository): Promise<void> {
     Permissions.ReadNotification,
     Permissions.UpdateNotification,
     
-
+ 
     Permissions.CreateChat,
     Permissions.ReadChat,
     Permissions.UpdateChat,
@@ -43,6 +43,33 @@ export async function seedRoles(roleRepository: RoleRepository): Promise<void> {
     Permissions.ReadCart,
     Permissions.UpdateCart,
     Permissions.DeleteCart,
+
+    // SourceLoop message permissions
+    Permissions.ViewMessage,
+    Permissions.CreateMessage,
+    Permissions.UpdateMessage,
+    Permissions.DeleteMessage,
+
+    Permissions.ViewMessageRecipient,
+    Permissions.CreateMessageRecipient,
+    Permissions.UpdateMessageRecipient,
+    Permissions.DeleteMessageRecipient,
+
+    Permissions.ViewMessageNum,
+    Permissions.CreateMessageNum,
+    Permissions.UpdateMessageNum,
+    Permissions.DeleteMessageNum,
+
+    Permissions.ViewMessageRecipientNum,
+    Permissions.CreateMessageRecipientNum,
+    Permissions.UpdateMessageRecipientNum,
+    Permissions.DeleteMessageRecipientNum,
+
+    // SourceLoop attachment permissions
+    Permissions.CreateAttachmentFile,
+    Permissions.ViewAttachmentFile,
+    Permissions.UpdateAttachmentFile,
+    Permissions.DeleteAttachmentFile,
   ];
 
   await roleRepository.createAll([

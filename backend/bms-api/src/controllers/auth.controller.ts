@@ -86,7 +86,6 @@ export class AuthController {
     })
     loginData: LoginRequest,
   ): Promise<{token: string; refreshToken: string; role: string}> {
-    console.log("Successfully logged in");
     return this.userService.loginUser(loginData);
   }
 
@@ -104,8 +103,7 @@ export class AuthController {
     })
     refreshTokenRequest: RefreshTokenRequest,
   ) {
-    console.log('TOKEN REFRESH CONTROLLER HIT');
-
+    
     return this.userService.refreshAccessToken(
       refreshTokenRequest.refreshToken,
     );
@@ -159,8 +157,6 @@ export class AuthController {
     });
 
     await this.refreshTokenRepository.delete(refreshTokenRequest.refreshToken);
-
-    console.log("Logout successfully");
     return {
       success: true,
     };

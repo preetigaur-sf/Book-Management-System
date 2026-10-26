@@ -20,16 +20,10 @@ export class JWTService implements TokenService {
   }
 
   async verifyToken(token: string): Promise<UserProfile> {
-    console.log('JWTService verifyToken called');
-
     try {
       const userProfile = jwt.verify(token, this.jwtSecret) as UserProfile;
-
-      console.log('JWTService verifyToken successful');
-
       return userProfile;
     } catch (error) {
-      console.log('JWT VERIFY ERROR:', error);
       throw error;
     }
   }

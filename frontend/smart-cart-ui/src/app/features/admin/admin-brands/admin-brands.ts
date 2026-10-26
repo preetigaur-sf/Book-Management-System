@@ -26,8 +26,6 @@ export class AdminBrands implements OnInit {
   loadBrands(): void {
     this.brandService.getBrands().subscribe({
       next: (response) => {
-        console.log('Brands:', response);
-
         this.brands = [...response];
 
         this.cdr.detectChanges();
