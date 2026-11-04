@@ -29,14 +29,11 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     const token = this.auth.getToken();
-
     if (!token) {
       return;
     }
-
     const payload = JSON.parse(atob(token.split('.')[1]));
     this.currentUserId = Number(payload.id);
-
     this.messages$ = this.chatService.getCurrentChatIdentity().pipe(
       tap((identity) => {
         this.currentChatUserId = identity.chatUserId;
@@ -58,7 +55,6 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
       if (event.shiftKey) {
         return;
       }
-
       event.preventDefault();
       this.sendMessage();
     }

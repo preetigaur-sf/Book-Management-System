@@ -107,9 +107,7 @@ export class ChatService {
     });
 
     if (!messageRecord.id) {
-      throw new HttpErrors.InternalServerError(
-        'Message was created without an ID',
-      );
+      throw new HttpErrors.InternalServerError('Message was created without an ID',);
     }
 
     await this.messageRecipientRepository.create({

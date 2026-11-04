@@ -1,9 +1,6 @@
 import {BootMixin} from '@loopback/boot';
 import {ApplicationConfig} from '@loopback/core';
-import {
-  RestExplorerBindings,
-  RestExplorerComponent,
-} from '@loopback/rest-explorer';
+import { RestExplorerBindings,RestExplorerComponent, } from '@loopback/rest-explorer';
 import {RepositoryMixin} from '@loopback/repository';
 import {RestApplication} from '@loopback/rest';
 import {ServiceMixin} from '@loopback/service-proxy';
@@ -15,40 +12,26 @@ import {BcryptHasher} from './services/bcrypt-hasher';
 import {JWTService} from './services/jwt-service';
 import {UserService} from './services/user.service';
 import {CheckoutFacade} from './facades';
-import {
-  AuthenticationComponent,
-  AuthenticationBindings,
-  Strategies,
-} from 'loopback4-authentication';
+import { AuthenticationComponent,AuthenticationBindings,Strategies,} from 'loopback4-authentication';
 import {BearerTokenVerifierProvider} from './authentication/bearer-token-verifier.provider';
 import {registerAuthenticationStrategy} from '@loopback/authentication';
 
-import {
-  AuthorizationBindings,
-  AuthorizationComponent,
-} from 'loopback4-authorization';
-
+import { AuthorizationBindings,AuthorizationComponent, } from 'loopback4-authorization';
 import {JWTStrategy} from './authentication/jwt-strategy';
+
 import {ProductReviewService} from './services/product-review.service';
 import {WishlistService} from './services';
 import {User} from './models';
+
 import {AuthSequence} from './auth-sequence';
 import {AuthCacheDataSource} from './datasources/auth-cache.datasource';
 
 import {ChatDbDataSource} from './datasources/chat-db.datasource';
-import {
-  ChatServiceBindings,
-  ChatServiceComponent,
-} from '@sourceloop/chat-service';
+import { ChatServiceBindings,ChatServiceComponent, } from '@sourceloop/chat-service';
 
-import {
-  RefreshTokenRepository,
-  RevokedTokenRepository,
-} from '@sourceloop/authentication-service';
+import { RefreshTokenRepository,RevokedTokenRepository, } from '@sourceloop/authentication-service';
 import {RefreshTokenService} from './services/refresh-token.service';
 
-import {ChatUserMapping} from './models/chat-user-mapping.model';
-import {ChatUserMappingRepository} from './repositories/chat-user-mapping.repository';
 import {MappedMessageRepository} from './repositories/mapped-message.repository';
 import {MappedMessageRecipientRepository} from './repositories/mapped-message-recipient.repository';
 export {ApplicationConfig};
@@ -75,9 +58,8 @@ export class BmsApiApplication extends BootMixin(
       useCustomSequence: true,
       useSequelize: false,
     });
-
-
     this.component(ChatServiceComponent);
+
     this.getBinding('repositories.MessageRepository').toClass(
       MappedMessageRepository,
     );
@@ -89,13 +71,8 @@ export class BmsApiApplication extends BootMixin(
   
 
     //SourceLoop repositories for Refresh token and Revoked token
-    this.bind('repositories.RefreshTokenRepository').toClass(
-      RefreshTokenRepository,
-    );
-
-    this.bind('repositories.RevokedTokenRepository').toClass(
-      RevokedTokenRepository,
-    );
+    this.bind('repositories.RefreshTokenRepository').toClass(RefreshTokenRepository,);
+    this.bind('repositories.RevokedTokenRepository').toClass(RevokedTokenRepository,);
 
     // Set up the custom sequence
     this.sequence(AuthSequence);
@@ -177,9 +154,7 @@ export class BmsApiApplication extends BootMixin(
     // JWT(JSON WEB TOKEN)
     this.bind(TokenServiceBindings.TOKEN_SECRET).to(process.env.JWT_SECRET!);
 
-    this.bind(TokenServiceBindings.TOKEN_EXPIRES_IN).to(
-      process.env.JWT_EXPIRES_IN!,
-    );
+    this.bind(TokenServiceBindings.TOKEN_EXPIRES_IN).to(process.env.JWT_EXPIRES_IN!,);
 
     //New refresh-token expiry binding
     this.bind(TokenServiceBindings.REFRESH_TOKEN_EXPIRES_IN).to(

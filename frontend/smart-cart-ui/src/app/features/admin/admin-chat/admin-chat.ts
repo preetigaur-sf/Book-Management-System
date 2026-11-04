@@ -26,38 +26,29 @@ export class AdminChat implements OnInit, AfterViewInit, OnDestroy {
 
   selectedUser: any = null;
   message = '';
-
   private chatObserver!: MutationObserver;
 
-  
-ngOnInit(): void {
-  const token = this.auth.getToken();
-
-  if (!token) {
-    return;
+  ngOnInit(): void {
+    const token = this.auth.getToken();
+    if (!token) {
+      return;
+    }
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    this.currentUserId = Number(payload.id);
+    this.users$ = this.chatService.getCurrentChatIdentity().pipe(
+      tap((identity) => {
+        this.currentChatUserId = identity.chatUserId;
+      }),
+      switchMap(() => this.chatService.getUsers()),
+    );
   }
 
-  const payload = JSON.parse(atob(token.split('.')[1]));
-  this.currentUserId = Number(payload.id);
-
-  this.users$ = this.chatService.getCurrentChatIdentity().pipe(
-    tap(identity => {
-      this.currentChatUserId = identity.chatUserId;
-    }),
-    switchMap(() => this.chatService.getUsers()),
-  );
-}
-
-  
   ngAfterViewInit(): void {
     this.chatScroll();
   }
 
   selectUser(user: any): void {
     this.selectedUser = user;
-
-    console.log('Selected User ID:', this.selectedUser.id);
-
     this.loadConversation();
   }
 
@@ -65,7 +56,6 @@ ngOnInit(): void {
     if (!this.selectedUser) {
       return;
     }
-
     this.messages$ = this.chatService.getConversation(this.selectedUser.id);
   }
 
@@ -73,11 +63,9 @@ ngOnInit(): void {
     if (!this.message.trim() || !this.selectedUser) {
       return;
     }
-
     this.chatService.sendMessage(this.message, this.selectedUser.id).subscribe({
       next: () => {
         this.message = '';
-
         this.loadConversation();
       },
       error: (err) => {
@@ -89,17 +77,14 @@ ngOnInit(): void {
   chatScroll(): void {
     setTimeout(() => {
       const container = document.querySelector('.chat-body');
-
       if (container) {
         this.chatObserver = new MutationObserver(() => {
           container.scrollTop = container.scrollHeight;
         });
-
         this.chatObserver.observe(container, {
           childList: true,
           subtree: true,
         });
-
         container.scrollTop = container.scrollHeight;
       }
     }, 50);

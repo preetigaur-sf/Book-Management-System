@@ -22,6 +22,8 @@ interface BackendChatMessage {
 @Injectable({
   providedIn: 'root',
 })
+
+
 export class ChatService {
   private api = inject(Api);
 
