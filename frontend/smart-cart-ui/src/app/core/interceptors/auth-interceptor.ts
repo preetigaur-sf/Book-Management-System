@@ -1,16 +1,17 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Auth } from '../services/auth';
-import { BehaviorSubject, catchError, filter, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, filter, switchMap, throwError } from 'rxjs';
 
+let isRefreshing = false;
+let refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
-let isRefreshing = false;   
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(Auth);
+  const isRefreshRequest = req.url.includes('auth/refresh-token');
   const token = auth.getToken();
 
-  if (token) {
+  if (token && !isRefreshRequest) {
     req = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`,
@@ -21,14 +22,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   //next(req) #observable 1. original api request ko actually backend bhejta hai
   return next(req).pipe(
     catchError((error) => {
-      if (error.status === 401 && !req.url.includes('token-refresh')) {
+      if (error.status === 401 && !isRefreshRequest) {
         if (isRefreshing) {
           return refreshTokenSubject.pipe(
-            filter((token) => token !== null),
-            switchMap((token) => {
+            filter((newToken) => newToken !== null),
+            switchMap((newToken) => {
               const newRequest = req.clone({
                 setHeaders: {
-                  Authorization: `Bearer ${token}`,
+                  Authorization: `Bearer ${newToken}`,
                 },
               });
 
@@ -41,32 +42,35 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         isRefreshing = true;
         //auth.refreshToken() Observable #2 The refresh API request.
         return auth.refreshToken().pipe(
-          
           switchMap((response) => {
-            auth.saveToken(response.token);
+            auth.saveToken(response.accessToken);
             auth.saveRefreshToken(response.refreshToken);
-            // New access token ko waiting requests ke saath share karna (refreshTokenSubject) = behaviour subject mechanism provided  
-            refreshTokenSubject.next(response.token);
-            // it indicate refresh operation has been completed 
+            // New access token ko waiting requests ke saath share karna (refreshTokenSubject) = behaviour subject mechanism provided
+            refreshTokenSubject.next(response.accessToken);
+            // it indicate refresh operation has been completed
             isRefreshing = false;
 
             const newRequest = req.clone({
               setHeaders: {
-                Authorization: `Bearer ${response.token}`,
+                Authorization: `Bearer ${response.accessToken}`,
               },
             });
-          
-            
+
             //next(newRequest) Observable #3 retry the original API request
             return next(newRequest);
           }),
-          catchError((error) => {
+          catchError((refreshError) => {
             isRefreshing = false;
-            throw error;
+            auth.clearToken();
+
+            refreshTokenSubject.error(refreshError);
+            refreshTokenSubject = new BehaviorSubject<string | null>(null);
+
+            return throwError(() => refreshError);
           }),
         );
       }
-      throw error;
+      return throwError(() => error);
     }),
   );
 };

@@ -26,10 +26,10 @@ export class OrderService {
     return this.api.delete<void>(`orders/${id}`);
   }
   placeOrder(shipping_address: string): Observable<any> {
-    return this.api.post('orders/place-order', {
-      shipping_address: shipping_address,
-    });
-  }
+  return this.api.post('orders/place-order', {
+    shipping_address,
+  });
+}
 
   getMyOrders(): Observable<Order[]> {
     return this.api.get<Order[]>('orders/my-orders');

@@ -29,7 +29,6 @@ export class ProductDetail implements OnInit {
     this.productService.getProductById(id).subscribe({
       next: (response) => {
         this.product = response;
-        this.loadWishlist();
         this.cdr.detectChanges();
       },
 
@@ -43,7 +42,7 @@ export class ProductDetail implements OnInit {
     if (!this.product) return;
 
     this.wishlistService.addToWishlist(this.product.id).subscribe({
-      next: (response) => {
+      next: () => {
         this.loadWishlist();
         this.cdr.detectChanges();
 
@@ -59,32 +58,28 @@ export class ProductDetail implements OnInit {
       },
     });
   }
-
   removeWishlist() {
-    if (!this.wishlistId) return;
 
-    this.wishlistService.removeWishlist(this.wishlistId).subscribe({
-      next: () => {
-        alert('Removed from wishlist');
-
-        this.cdr.detectChanges();
-        this.loadWishlist();
-        this.isWishlisted = false;
-
-        this.wishlistId = undefined;
-      },
-
-      error: (err) => {
-        console.error(err);
-        alert('Failed to remove wishlist');
-      },
-    });
+  if (!this.wishlistId) {
+    return;
   }
 
+  this.wishlistService.removeWishlist(this.wishlistId).subscribe({
+    next: () => {
+      this.isWishlisted = false;
+      this.wishlistId = undefined;
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('Delete failed:', err);
+    },
+  });
+}
   loadWishlist() {
     this.wishlistService.getWishlist().subscribe({
       next: (items) => {
         const item = items.find((w) => w.product_id === this.product?.id);
+
         if (item) {
           this.isWishlisted = true;
           this.wishlistId = item.id;
@@ -92,6 +87,8 @@ export class ProductDetail implements OnInit {
           this.isWishlisted = false;
           this.wishlistId = undefined;
         }
+
+        this.cdr.detectChanges();
       },
     });
   }
@@ -99,7 +96,7 @@ export class ProductDetail implements OnInit {
     if (!this.product) return;
 
     this.cartService.addToCart(this.product.id, this.quantity).subscribe({
-      next: (response) => {
+      next: () => {
         alert('Product added to cart successfully');
       },
 
@@ -111,11 +108,11 @@ export class ProductDetail implements OnInit {
     });
   }
 
-  increaseQuantity():void{
+  increaseQuantity(): void {
     this.quantity++;
   }
-  decreaseQuantity():void{
-    if(this.quantity>1){
+  decreaseQuantity(): void {
+    if (this.quantity > 1) {
       this.quantity--;
     }
   }

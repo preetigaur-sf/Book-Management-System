@@ -33,7 +33,7 @@ export class Chat implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     const payload = JSON.parse(atob(token.split('.')[1]));
-    this.currentUserId = Number(payload.id);
+    this.currentUserId = Number(payload.userId);
     this.messages$ = this.chatService.getCurrentChatIdentity().pipe(
       tap((identity) => {
         this.currentChatUserId = identity.chatUserId;

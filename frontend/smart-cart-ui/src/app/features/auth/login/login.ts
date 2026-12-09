@@ -44,21 +44,33 @@ export class Login {
 
     this.auth.login(loginRequest).subscribe({
       next: (response) => {
-        this.auth.saveToken(response.token);
+        this.auth.saveToken(response.accessToken);
         this.auth.saveRefreshToken(response.refreshToken);
 
-        this.isSubmitting = false;
-        if (response.role === 'ADMIN') {
-          this.router.navigate(['/admin']);
-        } else {
-          this.router.navigate(['/dashboard']).then((result) => {
-          });
-        }
+        this.auth.getMyPermissions().subscribe({
+          next: (userPermissions) => {
+            this.isSubmitting = false;
+
+            if (userPermissions.roleId === 1) {
+              this.router.navigate(['/admin']);
+            } else if (userPermissions.roleId === 2) {
+              this.router.navigate(['/dashboard']);
+            } else {
+              this.auth.clearToken();
+              this.errorMessage = 'Invalid user role';
+            }
+          },
+          error: (error) => {
+            this.isSubmitting = false;
+            this.auth.clearToken();
+            this.errorMessage = 'Unable to fetch user permissions';
+            console.error(error);
+          },
+        });
       },
 
       error: (error) => {
         this.isSubmitting = false;
-
         this.errorMessage = error.error?.message ?? 'Invalid email or password';
 
         console.error(error);

@@ -1,4 +1,3 @@
-
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -44,18 +43,14 @@ export class ChatService {
 
   sendMessage(
     message: string,
-    receiverId?: number,
+    receiverId: number,
   ): Observable<ChatMessage> {
-    const body: {
-      message: string;
-      receiver_id?: number;
-    } = {message};
+    const body= {
+      message,
+      receiverId,
+    };
 
-    if (receiverId !== undefined) {
-      body.receiver_id = receiverId;
-    }
-
-    return this.api.post<BackendChatMessage>('chat/send', body).pipe(map((msg) => this.mapMessage(msg)));
+    return this.api.post<BackendChatMessage>('messages', body).pipe(map((msg) => this.mapMessage(msg)));
   }
 
   getConversation(userId: number): Observable<ChatMessage[]> {

@@ -9,15 +9,15 @@ import { ProductReview } from '../../core/models/product-review';
 })
 export class ReviewService {
   private api = inject(Api);
-  
+
   constructor() {}
 
   getReviews(): Observable<ProductReview[]> {
-    return this.api.get<ProductReview[]>('reviews');
+    return this.api.get<ProductReview[]>('product-reviews');
   }
 
   getReviewById(id: number): Observable<ProductReview> {
-    return this.api.get<ProductReview>(`reviews/${id}`);
+    return this.api.get<ProductReview>(`product-reviews/${id}`);
   }
 
   updateReview(
@@ -27,10 +27,10 @@ export class ReviewService {
       comment: string;
     },
   ): Observable<object> {
-    return this.api.patch<object>(`reviews/${id}`, review);
+    return this.api.patch<object>(`product-reviews/${id}`, review);
   }
 
   deleteReview(id: number): Observable<object> {
-    return this.api.delete<object>(`reviews/admin/${id}`);
+    return this.api.delete<object>(`product-reviews/${id}`);
   }
 }

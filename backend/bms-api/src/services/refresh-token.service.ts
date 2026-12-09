@@ -28,9 +28,11 @@ export class RefreshTokenService {
     await this.refreshTokenRepository.set(
       refreshToken,
       {
+        
         userId,
         username,
         accessToken,
+        
       },
       {
         ttl: Number(this.refreshTokenExpiresIn) * this.millisecond,

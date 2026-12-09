@@ -17,11 +17,13 @@ export class Dashboard {
   logout(): void {
     this.auth.logout().subscribe({
       next: () => {
-        localStorage.clear();
+        this.auth.clearToken();
         this.router.navigate(['/login']);
       },
       error: (error) => {
         console.error('Logout failed:', error);
+        this.auth.clearToken();
+        this.router.navigate(['/login']);
       },
     });
   }

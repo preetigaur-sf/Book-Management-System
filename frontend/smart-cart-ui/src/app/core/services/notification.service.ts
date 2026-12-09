@@ -11,7 +11,7 @@ export class NotificationService {
   private api = inject(Api);
 
   getMyNotifications(): Observable<Notification[]> {
-    return this.api.get<Notification[]>('notifications/my');
+    return this.api.get<Notification[]>('notifications');
   }
 
   markAsRead(id: number): Observable<void> {

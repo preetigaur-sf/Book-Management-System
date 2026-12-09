@@ -14,7 +14,6 @@ export class CartService {
   }
 
   addToCart(productId: number, quantity: number): Observable<any> {
-
     return this.api.post('cart/add', {
       product_id: productId,
       quantity: quantity,
@@ -29,5 +28,9 @@ export class CartService {
 
   removeCart(cartId: number): Observable<any> {
     return this.api.delete(`cart/remove/${cartId}`);
+  }
+
+  getCartCount(): Observable<any> {
+    return this.api.get('cart/count');
   }
 }

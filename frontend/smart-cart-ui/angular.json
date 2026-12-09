@@ -74,7 +74,8 @@
               "buildTarget": "smart-cart-ui:build:production"
             },
             "development": {
-              "buildTarget": "smart-cart-ui:build:development"
+              "buildTarget": "smart-cart-ui:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

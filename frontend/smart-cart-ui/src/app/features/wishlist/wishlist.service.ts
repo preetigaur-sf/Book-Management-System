@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Wishlist } from './wishlist/wishlist';
 import { Api } from '../../core/services/api';
 
 @Injectable({
@@ -11,18 +10,18 @@ export class WishlistService {
   private api = inject(Api);
 
   getWishlist(){
-    return this.api.get<any[]>('wishlist');
+    return this.api.get<any[]>('wishlists');
   }
   addToWishlist(productId: number): Observable<any> {
 
-    return this.api.post('wishlist', {
+    return this.api.post('wishlists', {
       product_id: productId,
     });
 
   }
 
   removeWishlist(id:number){
-    return this.api.delete(`wishlist/${id}`);
+    return this.api.delete(`wishlists/${id}`);
   }
 
 }

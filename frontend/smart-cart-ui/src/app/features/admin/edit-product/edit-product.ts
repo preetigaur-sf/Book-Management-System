@@ -69,7 +69,6 @@ export class EditProduct implements OnInit {
     const formValue = this.productForm.getRawValue();
 
     const product: Product = {
-      id: this.productId,
       ...formValue,
       price: Number(formValue.price),
       stock_quantity: Number(formValue.stock_quantity),
